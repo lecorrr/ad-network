@@ -14,8 +14,8 @@ import org.junit.jupiter.api.Test;
 /** Facts that have to stand in more than one file of the build, and that nothing else compares. */
 class BuildFilesTest {
 
-    /** Neither one that is built here nor a reference to a line above. */
-    private static final String FOREIGN_IMAGE = "image: (?:&\\S+ )?(?!ad-network/|\\*)";
+    /** One that is not built here. */
+    private static final String FOREIGN_IMAGE = "image: (?!ad-network/)";
 
     private final String pom = read("pom.xml");
     private final String compose = read("compose.yaml");
@@ -28,10 +28,12 @@ class BuildFilesTest {
         assertThat(run).hasSize(3).isEqualTo(tested);
     }
 
-    /** A tag can lead to another image tomorrow, and a digest cannot. */
+    /** A tag can lead to another image tomorrow, and a digest cannot. Kafka's is there twice, and both must agree. */
     @Test
     void imagesOfOthersAreNamedByTheirDigest() {
-        assertThat(found(compose, FOREIGN_IMAGE + "(\\S+)")).allMatch(image -> image.matches(".+@sha256:[0-9a-f]{64}"));
+        assertThat(found(compose, FOREIGN_IMAGE + "(\\S+)"))
+                .hasSize(3)
+                .allMatch(image -> image.matches(".+@sha256:[0-9a-f]{64}"));
         String dockerfile = read("Dockerfile");
         Set<String> stages = found(dockerfile, "(?m)^FROM \\S+ AS (\\S+)$");
         assertThat(found(dockerfile, "(?m)^FROM (\\S+)"))

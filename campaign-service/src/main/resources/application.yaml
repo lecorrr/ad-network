@@ -34,6 +34,9 @@ spring:
         request.timeout.ms: 5000
         linger.ms: 5
         max.block.ms: 3000
+        # With two on the way, Kafka can refuse the first, because the partition is not ready yet, and take the second.
+        # From then on it refuses the first until it is given up.
+        max.in.flight.requests.per.connection: 1
 server:
   address: ${CAMPAIGNS_ADDRESS:127.0.0.1}
   port: ${CAMPAIGNS_PORT:8080}

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.3
+
+- Events of an ad server that had started together with Kafka could stay in its memory until it was stopped, and then be
+  lost. Kafka had refused a packet because the partition was not ready yet, had taken the next one, and refused the
+  first one from then on. Now only one packet is on its way at a time. A test that failed now and then led to this, and
+  a new one in `AdServerIT` shows it every time.
+- Dependabot could not edit the image of Kafka, and the pipeline checked every proposal twice.
+
 ## 0.1.2
 
 - `make break` stopped with "unknown flag: --wait" on every Docker Compose before version 5, and so did the pipeline.

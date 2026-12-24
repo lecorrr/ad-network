@@ -1,7 +1,9 @@
 name: check
 
+# A branch is checked when it is proposed, so that nothing is checked twice.
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:

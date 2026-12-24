@@ -3,7 +3,7 @@
 MVN := ./mvnw --batch-mode --no-transfer-progress
 # The settings of the machine for Java would change what is measured.
 JAVA := env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS $(if $(JAVA_HOME),$(JAVA_HOME)/bin/java,java)
-VERSION := 0.1.2
+VERSION := 0.1.3
 
 .DEFAULT_GOAL := help
 .PHONY: help native check sanitizers mutation stress bench bench-http up visitors break storm bench-writer train down

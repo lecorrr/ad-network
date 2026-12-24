@@ -242,9 +242,10 @@ class CrashPointsIT {
         return Long.parseLong(clickHouse.execute("SELECT count() FROM events").strip());
     }
 
+    /** One packet after the other, as the ad server does it, or a new topic could take the second before the first. */
     private static void send(int from, int to) throws Exception {
         try (KafkaProducer<byte[], byte[]> producer = new KafkaProducer<>(
-                Map.of("bootstrap.servers", KAFKA.getBootstrapServers()),
+                Map.of("bootstrap.servers", KAFKA.getBootstrapServers(), "max.in.flight.requests.per.connection", 1),
                 new ByteArraySerializer(),
                 new ByteArraySerializer())) {
             List<Future<RecordMetadata>> sent = new ArrayList<>();

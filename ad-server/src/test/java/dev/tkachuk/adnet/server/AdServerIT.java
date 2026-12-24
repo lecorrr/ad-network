@@ -40,6 +40,8 @@ import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.clients.producer.KafkaProducer;
+import org.apache.kafka.clients.producer.Producer;
+import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.serialization.ByteArrayDeserializer;
@@ -71,6 +73,7 @@ class AdServerIT {
     private final List<Loans.Return> returns = new CopyOnWriteArrayList<>();
     private final int campaign = NEXT_CAMPAIGN.getAndIncrement();
     private HttpServer campaignService;
+    private Settings settings;
     private AdServer server;
 
     @BeforeAll
@@ -96,20 +99,18 @@ class AdServerIT {
         campaignService.createContext(Loans.REQUEST_PATH, this::lend);
         campaignService.createContext(Loans.RETURN_PATH, this::takeBack);
         campaignService.start();
-        server = new AdServer(
-                Settings.from(Map.of(
-                        "ADSERVER_NUMBER", "7",
-                        "ADSERVER_PORT", "0",
-                        "ADSERVER_ADMIN_PORT", "0",
-                        "ADSERVER_LOOPS", "2",
-                        "ADSERVER_PUBLIC_URL", "http://ads7.example",
-                        "ADSERVER_TICKET_KEY", "a".repeat(43) + "=",
-                        "ADSERVER_KAFKA", KAFKA.getBootstrapServers(),
-                        "ADSERVER_CAMPAIGN_SERVICE",
-                                "http://127.0.0.1:"
-                                        + campaignService.getAddress().getPort(),
-                        "ADSERVER_LOAN_KEY", "key")),
-                () -> System.currentTimeMillis() + aheadMillis.get());
+        settings = Settings.from(Map.of(
+                "ADSERVER_NUMBER", "7",
+                "ADSERVER_PORT", "0",
+                "ADSERVER_ADMIN_PORT", "0",
+                "ADSERVER_LOOPS", "2",
+                "ADSERVER_PUBLIC_URL", "http://ads7.example",
+                "ADSERVER_TICKET_KEY", "a".repeat(43) + "=",
+                "ADSERVER_KAFKA", KAFKA.getBootstrapServers(),
+                "ADSERVER_CAMPAIGN_SERVICE",
+                        "http://127.0.0.1:" + campaignService.getAddress().getPort(),
+                "ADSERVER_LOAN_KEY", "key"));
+        server = new AdServer(settings, () -> System.currentTimeMillis() + aheadMillis.get());
     }
 
     @AfterEach
@@ -200,6 +201,42 @@ class AdServerIT {
         TimeUnit.SECONDS.sleep(2);
         assertThat(awaitEvents(500)).hasSize(500);
         assertThat(events.stream().map(Event::impressionId).distinct()).hasSize(500);
+    }
+
+    /**
+     * Kafka names a partition a moment before it can take anything for it: when the topic is new, and when Kafka itself
+     * starts. A packet that comes too early must not be overtaken by the next one. Kafka would refuse it for ever, and
+     * the partition would hang. Tiny packets for 300 partitions make sure that it would happen here.
+     */
+    @Test
+    @SuppressWarnings("FutureReturnValueIgnored") // It says the same as the callback.
+    void noPartitionHangsThatWasNotReadyAtFirst() throws Exception {
+        NewTopic topic = new NewTopic("many-partitions-" + campaign, 300, (short) 1);
+        Map<String, Object> tinyPackets = new HashMap<>(KafkaClients.producerSettings(settings));
+        tinyPackets.put(ProducerConfig.BATCH_SIZE_CONFIG, 200);
+        tinyPackets.put(ProducerConfig.LINGER_MS_CONFIG, 0);
+        tinyPackets.put(ProducerConfig.COMPRESSION_TYPE_CONFIG, "none");
+        tinyPackets.put(ProducerConfig.MAX_BLOCK_MS_CONFIG, 30_000);
+        AtomicInteger waiting = new AtomicInteger(20 * topic.numPartitions());
+        Producer<byte[], byte[]> producer =
+                new KafkaProducer<>(tinyPackets, new ByteArraySerializer(), new ByteArraySerializer());
+        try (Admin admin = Admin.create(Map.of("bootstrap.servers", KAFKA.getBootstrapServers()))) {
+            admin.createTopics(List.of(topic)).all().get(30, TimeUnit.SECONDS);
+            for (int i = waiting.get(); i > 0; i--) {
+                producer.send(
+                        new ProducerRecord<>(topic.name(), i % topic.numPartitions(), null, new byte[150]),
+                        (metadata, problem) -> {
+                            if (problem == null) {
+                                waiting.decrementAndGet();
+                            }
+                        });
+            }
+            await().atMost(Duration.ofSeconds(20))
+                    .untilAsserted(
+                            () -> assertThat(waiting).as("unconfirmed packets").hasValue(0));
+        } finally {
+            producer.close(Duration.ZERO);
+        }
     }
 
     @Test

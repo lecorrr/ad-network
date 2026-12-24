@@ -133,6 +133,7 @@ after such a break: `UPDATE campaigns SET published_version = 0`.
 | What | Then |
 |---|---|
 | Kafka is away | ads go on. Events wait in memory; when that is full, views are dropped and counted, and clicks are free |
+| Kafka has just started and is not ready for a partition | servers repeat the packet. No second one is on the way, or it could be taken first, and then Kafka would refuse the first for ever |
 | campaign-service is away | servers spend what they have on loan, then those campaigns pause |
 | ClickHouse is away | the writer waits, Kafka keeps the events for 7 days |
 | an ad server dies | what it had not sent is lost: about 40 ms of its traffic each time (measured with `kill -9`) |
