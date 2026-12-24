@@ -3,7 +3,7 @@
 # others are named by their digest, too, so a build next year starts from the same ones. Dependabot proposes newer ones.
 
 # The C++ parts. The same Ubuntu as below, so that the libraries they need are the same.
-FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09 AS native
+FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd AS native
 RUN apt-get update \
     && apt-get install --yes --no-install-recommends cmake g++ ninja-build \
     && rm -rf /var/lib/apt/lists/*
