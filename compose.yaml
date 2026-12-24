@@ -21,7 +21,7 @@ x-hardened: &hardened
 
 x-ad-server: &ad-server
   <<: *hardened
-  image: ad-network/ad-server:${VERSION:-0.1.1}
+  image: ad-network/ad-server:${VERSION:-0.1.2}
   build: {context: ., target: ad-server}
   depends_on:
     topics: {condition: service_completed_successfully}
@@ -134,7 +134,7 @@ services:
 
   tables:
     <<: *hardened
-    image: ad-network/event-writer:${VERSION:-0.1.1}
+    image: ad-network/event-writer:${VERSION:-0.1.2}
     build: {context: ., target: event-writer}
     command: [migrate]
     depends_on:
@@ -149,7 +149,7 @@ services:
   # More of them share the work: docker compose up -d --scale event-writer=2
   event-writer:
     <<: *hardened
-    image: ad-network/event-writer:${VERSION:-0.1.1}
+    image: ad-network/event-writer:${VERSION:-0.1.2}
     build: {context: ., target: event-writer}
     depends_on:
       tables: {condition: service_completed_successfully}
@@ -167,7 +167,7 @@ services:
 
   campaign-service:
     <<: *hardened
-    image: ad-network/campaign-service:${VERSION:-0.1.1}
+    image: ad-network/campaign-service:${VERSION:-0.1.2}
     build: {context: ., target: campaign-service}
     depends_on:
       postgres: {condition: service_healthy}
@@ -214,7 +214,7 @@ services:
   # On the network of the machine, like a browser: the links in the ads lead to 127.0.0.1.
   visitor-sim:
     <<: *hardened
-    image: ad-network/visitor-sim:${VERSION:-0.1.1}
+    image: ad-network/visitor-sim:${VERSION:-0.1.2}
     build: {context: ., target: visitor-sim}
     profiles: [by-hand]
     network_mode: host
@@ -230,7 +230,7 @@ services:
   # scripts/train.sh sends it what happened.
   trainer:
     <<: *hardened
-    image: ad-network/tools:${VERSION:-0.1.1}
+    image: ad-network/tools:${VERSION:-0.1.2}
     build: {context: ., target: tools}
     profiles: [by-hand]
     network_mode: none
@@ -241,7 +241,7 @@ services:
   # docker compose run --rm storm --help
   storm:
     <<: *hardened
-    image: ad-network/tools:${VERSION:-0.1.1}
+    image: ad-network/tools:${VERSION:-0.1.2}
     build: {context: ., target: tools}
     profiles: [by-hand]
     network_mode: host

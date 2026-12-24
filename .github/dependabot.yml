@@ -13,11 +13,19 @@ updates:
     directory: /
     schedule: {interval: weekly}
     cooldown: {default-days: 7}
+  # Of the images only newer builds of the same version. A new version is a change in two places, which a person makes:
+  # the C++ part is built on the Ubuntu that it runs on, and the tests use the same servers as the stack.
   - package-ecosystem: docker
     directory: /
     schedule: {interval: weekly}
     cooldown: {default-days: 7}
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: docker-compose
     directory: /
     schedule: {interval: weekly}
     cooldown: {default-days: 7}
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]

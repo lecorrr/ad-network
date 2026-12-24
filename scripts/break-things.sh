@@ -22,13 +22,18 @@ say() {
     printf '%3d s  %s\n' $((SECONDS - began)) "$*"
 }
 
+# start_again SERVICE: and wait until it is healthy. "docker compose start --wait" exists only since Compose 5.
+start_again() {
+    docker compose --progress quiet up --detach --wait --no-deps "$1"
+    say "$1 is back"
+}
+
 # break_it SERVICE SECONDS: kill -9, as when the machine loses power for it alone, and start it again after a while.
 break_it() {
     say "$1 is killed, for $2 seconds"
     docker compose --progress quiet kill --signal SIGKILL "$1"
     sleep "$2"
-    docker compose --progress quiet start --wait "$1"
-    say "$1 is back"
+    start_again "$1"
     sleep 3
 }
 
@@ -47,8 +52,7 @@ break_it kafka 6
 break_it event-writer 1
 say "ad-server-2 is stopped in the orderly way, as for a new version"
 docker compose --progress quiet stop ad-server-2
-docker compose --progress quiet start --wait ad-server-2
-say "ad-server-2 is back"
+start_again ad-server-2
 if $kill_ad_server; then
     break_it ad-server-1 2
 fi

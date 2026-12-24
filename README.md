@@ -191,7 +191,7 @@ SETTLED=10 scripts/train.sh
 ```
 
 ```
-adtrain 0.1.1: learned from 9462 views, measured on the 2365 after them
+adtrain 0.1.2: learned from 9462 views, measured on the 2365 after them
                                       log loss     AUC  calibr
   the same chance for every ad        0.298755  0.5000   1.000
   the click rate of each campaign     0.290975  0.6207   0.986
