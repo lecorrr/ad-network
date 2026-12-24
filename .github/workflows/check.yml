@@ -1,0 +1,64 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+      - run: sudo apt-get update && sudo apt-get install --yes ninja-build libgtest-dev shellcheck
+      - run: shellcheck scripts/*.sh deploy/*.sh deploy/*/*.sh
+      - run: make check
+        env:
+          CMAKE_GENERATOR: Ninja
+
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install --yes ninja-build libgtest-dev clang-format-18 clang-tidy-18
+      - run: find native -name '*.?pp' -print0 | xargs -0 clang-format-18 --dry-run --Werror
+      - run: make sanitizers
+        env:
+          CMAKE_GENERATOR: Ninja
+      - run: find native/src native/adstorm native/adtrain -name '*.cpp' -print0 | xargs -0 clang-tidy-18 -p native/build/asan --quiet
+
+  # The images as they are delivered, with the network broken in five places.
+  stack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    needs: check
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: make up
+      - run: make break
+      - if: failure()
+        run: docker compose logs --no-color --tail 200
+      - name: The cleanup leaves nothing behind
+        run: |
+          scripts/cleanup.sh --remove --base-images
+          left="$(docker ps --all --quiet; docker volume ls --quiet; docker image ls --quiet 'ad-network/*')"
+          test -z "$left" || { echo "still there: $left"; exit 1; }

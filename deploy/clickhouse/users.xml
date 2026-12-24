@@ -1,0 +1,47 @@
+<!-- Each program has a user of its own that can do what it needs and nothing else. There is no user without a password. -->
+<clickhouse>
+    <profiles>
+        <!-- A report that takes longer than this is broken, and must not slow down the writer. -->
+        <reports>
+            <readonly>1</readonly>
+            <max_execution_time>10</max_execution_time>
+            <max_memory_usage>500000000</max_memory_usage>
+        </reports>
+        <training>
+            <readonly>1</readonly>
+        </training>
+    </profiles>
+    <users>
+        <default remove="remove"/>
+        <!-- event-writer: makes the tables and fills them. -->
+        <writer>
+            <password from_env="WRITER_PASSWORD"/>
+            <networks><ip>::/0</ip></networks>
+            <profile>default</profile>
+            <quota>default</quota>
+            <grants>
+                <query>GRANT ALL ON adnet.*</query>
+            </grants>
+        </writer>
+        <!-- campaign-service: sees sums, and no single visitor. -->
+        <reports>
+            <password from_env="REPORTS_PASSWORD"/>
+            <networks><ip>::/0</ip></networks>
+            <profile>reports</profile>
+            <quota>default</quota>
+            <grants>
+                <query>GRANT SELECT ON adnet.campaign_days</query>
+            </grants>
+        </reports>
+        <!-- The training of the click model, by hand. -->
+        <training>
+            <password from_env="TRAINING_PASSWORD"/>
+            <networks><ip>::/0</ip></networks>
+            <profile>training</profile>
+            <quota>default</quota>
+            <grants>
+                <query>GRANT SELECT ON adnet.events</query>
+            </grants>
+        </training>
+    </users>
+</clickhouse>

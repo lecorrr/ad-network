@@ -1,0 +1,68 @@
+# Everything that differs between two installations is a variable. One without a default has to be set.
+spring:
+  application:
+    name: campaign-service
+  main:
+    banner-mode: "off"
+  datasource:
+    url: ${CAMPAIGNS_DB_URL}
+    username: ${CAMPAIGNS_DB_USER:campaigns_app}
+    password: ${CAMPAIGNS_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 3000
+  # The tables belong to another role than the one that works with them.
+  flyway:
+    user: ${CAMPAIGNS_DB_OWNER:campaigns_owner}
+    password: ${CAMPAIGNS_DB_OWNER_PASSWORD}
+    placeholders:
+      app_role: ${CAMPAIGNS_DB_USER:campaigns_app}
+  threads:
+    virtual:
+      enabled: true
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  kafka:
+    bootstrap-servers: ${CAMPAIGNS_KAFKA}
+    client-id: campaign-service
+    producer:
+      acks: all
+      value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+      properties:
+        delivery.timeout.ms: 10000
+        request.timeout.ms: 5000
+        linger.ms: 5
+        max.block.ms: 3000
+server:
+  address: ${CAMPAIGNS_ADDRESS:127.0.0.1}
+  port: ${CAMPAIGNS_PORT:8080}
+  shutdown: graceful
+# A port of its own, which is not for advertisers.
+management:
+  server:
+    port: ${CAMPAIGNS_ADMIN_PORT:8084}
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
+logging:
+  level:
+    # At INFO it writes all its settings, a hundred lines, at every start.
+    org.apache.kafka: WARN
+campaigns:
+  admin-key: ${CAMPAIGNS_ADMIN_KEY}
+  loan-key: ${CAMPAIGNS_LOAN_KEY}
+  clickhouse:
+    url: ${CAMPAIGNS_CLICKHOUSE}
+    database: ${CAMPAIGNS_CLICKHOUSE_DATABASE:adnet}
+    user: ${CAMPAIGNS_CLICKHOUSE_USER:reports}
+    password: ${CAMPAIGNS_CLICKHOUSE_PASSWORD}
+    timeout: ${CAMPAIGNS_CLICKHOUSE_TIMEOUT:10s}

@@ -1,0 +1,26 @@
+<!-- The server on a small machine, and nothing on it that nobody uses. -->
+<clickhouse>
+    <logger>
+        <level>warning</level>
+        <console>true</console>
+        <!-- No files. Docker keeps what goes to the console, and limits it. -->
+        <log replace="replace"></log>
+        <errorlog replace="replace"></errorlog>
+    </logger>
+    <mark_cache_size>268435456</mark_cache_size>
+    <tcp_port>9000</tcp_port>
+    <http_port>8123</http_port>
+    <mysql_port remove="remove"/>
+    <postgresql_port remove="remove"/>
+    <interserver_http_port remove="remove"/>
+    <!-- Diaries of the server about itself. They would soon be larger than the events of a small installation. -->
+    <asynchronous_metric_log remove="remove"/>
+    <latency_log remove="remove"/>
+    <metric_log remove="remove"/>
+    <processors_profile_log remove="remove"/>
+    <query_metric_log remove="remove"/>
+    <query_thread_log remove="remove"/>
+    <query_views_log remove="remove"/>
+    <text_log remove="remove"/>
+    <trace_log remove="remove"/>
+</clickhouse>

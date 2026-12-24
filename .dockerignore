@@ -1,0 +1,12 @@
+# Only what the images are built from. Secrets and results stay out of the build.
+*
+!.mvn
+!mvnw
+!pom.xml
+!*/pom.xml
+!*/src
+!native
+native/build*
+!deploy/healthcheck.sh
+**/target
+**/src/test

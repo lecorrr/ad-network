@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>dev.tkachuk</groupId>
+        <artifactId>ad-network</artifactId>
+        <version>0.1.1</version>
+    </parent>
+
+    <artifactId>ad-server</artifactId>
+    <name>ad-server</name>
+    <description>Serves ads and takes views and clicks: the engine, the HTTP server, Kafka and the C++ scorer</description>
+
+    <properties>
+        <program>true</program>
+        <start-class>dev.tkachuk.adnet.server.Main</start-class>
+        <mutation.skip>false</mutation.skip>
+        <mutation.classes>
+            dev.tkachuk.adnet.server.Judge,dev.tkachuk.adnet.server.EventRing,dev.tkachuk.adnet.server.EventPublisher,dev.tkachuk.adnet.server.Borrower,dev.tkachuk.adnet.server.CatalogFeed
+        </mutation.classes>
+        <mutation.threshold>89</mutation.threshold>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>dev.tkachuk</groupId>
+            <artifactId>contracts</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>dev.tkachuk</groupId>
+            <artifactId>event-loop</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>dev.tkachuk</groupId>
+            <artifactId>http-server</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>dev.tkachuk</groupId>
+            <artifactId>service-kit</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>dev.tkachuk</groupId>
+            <artifactId>ad-engine</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.kafka</groupId>
+            <artifactId>kafka-clients</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+        <!-- The Kafka client logs through SLF4J, this code through System.Logger. Both end up in java.util.logging. -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-jdk14</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-kafka</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.awaitility</groupId>
+            <artifactId>awaitility</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -1,0 +1,34 @@
+# Bug finders, the core guidelines that concern lifetimes, and names. Style is clang-format's business.
+# cert-err33-c is out: all it finds here is that nobody checks whether an error message could be printed.
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  cert-*,
+  -cert-err33-c,
+  clang-analyzer-*,
+  concurrency-*,
+  cppcoreguidelines-init-variables,
+  cppcoreguidelines-no-malloc,
+  cppcoreguidelines-owning-memory,
+  cppcoreguidelines-slicing,
+  cppcoreguidelines-special-member-functions,
+  misc-const-correctness,
+  misc-unused-parameters,
+  modernize-use-nullptr,
+  modernize-use-override,
+  modernize-use-nodiscard,
+  performance-*,
+  readability-braces-around-statements,
+  readability-identifier-naming
+WarningsAsErrors: '*'
+HeaderFilterRegex: '/native/'
+CheckOptions:
+  readability-identifier-naming.ClassCase: CamelCase
+  readability-identifier-naming.StructCase: CamelCase
+  readability-identifier-naming.StructIgnoredRegexp: 'adscore_.*'
+  readability-identifier-naming.FunctionCase: lower_case
+  readability-identifier-naming.VariableCase: lower_case
+  readability-identifier-naming.PrivateMemberSuffix: _
+  readability-identifier-naming.ConstexprVariableCase: CamelCase
+  readability-identifier-naming.ConstexprVariablePrefix: k

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>dev.tkachuk</groupId>
+        <artifactId>ad-network</artifactId>
+        <version>0.1.1</version>
+    </parent>
+
+    <artifactId>ad-engine</artifactId>
+    <name>ad-engine</name>
+    <description>Which ad wins and what its click costs: no files, no network, no clock</description>
+
+    <properties>
+        <mutation.skip>false</mutation.skip>
+        <mutation.classes>dev.tkachuk.adnet.engine.*</mutation.classes>
+        <mutation.threshold>92</mutation.threshold>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>dev.tkachuk</groupId>
+            <artifactId>contracts</artifactId>
+        </dependency>
+    </dependencies>
+</project>

@@ -1,0 +1,32 @@
+{
+    "version": 6,
+    "configurePresets": [
+        {
+            "name": "release",
+            "binaryDir": "${sourceDir}/build/release",
+            "cacheVariables": {"CMAKE_BUILD_TYPE": "RelWithDebInfo"}
+        },
+        {
+            "name": "asan",
+            "displayName": "Tests with the address and undefined behaviour sanitizers",
+            "binaryDir": "${sourceDir}/build/asan",
+            "cacheVariables": {"CMAKE_BUILD_TYPE": "Debug", "ADNET_SANITIZE": "address,undefined"}
+        },
+        {
+            "name": "tsan",
+            "displayName": "Tests with the thread sanitizer",
+            "binaryDir": "${sourceDir}/build/tsan",
+            "cacheVariables": {"CMAKE_BUILD_TYPE": "RelWithDebInfo", "ADNET_SANITIZE": "thread"}
+        }
+    ],
+    "buildPresets": [
+        {"name": "release", "configurePreset": "release"},
+        {"name": "asan", "configurePreset": "asan"},
+        {"name": "tsan", "configurePreset": "tsan"}
+    ],
+    "testPresets": [
+        {"name": "release", "configurePreset": "release", "output": {"outputOnFailure": true}},
+        {"name": "asan", "configurePreset": "asan", "output": {"outputOnFailure": true}},
+        {"name": "tsan", "configurePreset": "tsan", "output": {"outputOnFailure": true}}
+    ]
+}
