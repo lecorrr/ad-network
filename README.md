@@ -107,14 +107,19 @@ the end the reports have to say what the visitors have counted.
 | Views | 19,911 | 19,911 |
 | Clicks | 2,050 | 2,050 |
 
+[A desktop](#on-a-desktop) did the same with 1,500 visitors a second, while 76,000 pages a second asked one of the ad
+servers: the visitors counted 179,581 views and 12,827 clicks, and so did the reports. One more view and 36 more clicks
+got no answer, so nobody can say whether they count.
+
 An ad server that is killed is the one thing that costs something: what it has not sent yet to Kafka is gone. In three
 tries that was 13 of 6,887 views, about 40 ms of its traffic each time. `scripts/break-things.sh --ad-server-too` shows
 it.
 
 ## How fast it is
 
-All numbers are from one virtual machine with 4 processors (Xeon, 2.1 GHz) that it shares with others, and JDK 25. They
-vary by 10 to 30% from run to run. Take the proportions from here and the numbers from your own machine.
+All numbers but those [from a desktop](#on-a-desktop) are from one virtual machine with 4 processors (Xeon, 2.1 GHz)
+that it shares with others, and JDK 25. They vary by 10 to 30% from run to run. Take the proportions from here and the
+numbers from your own machine.
 
 ### An auction
 
@@ -142,6 +147,33 @@ At most it serves 52,900 a second. For each ad 118 of the 10,000 campaigns were 
 middle of three rounds, with the load generator on the same four processors.
 
 The event writer gets 417,000 events a second from Kafka into ClickHouse.
+
+### On a desktop
+
+The same server on a Ryzen 9 7900X3D (12 cores, 24 threads) with Ubuntu 26.04 and Docker 29, and with more loops
+(`ADSERVER_LOOPS=16 make up`). This is how many ads it gives out when the load generator asks as fast as it gets its
+answers:
+
+| Loops | Ads a second | The loops were busy |
+|---:|---:|---:|
+| 1 | 104,000 | 99% |
+| 2 | 198,000 | 99% |
+| 4 | 353,000 | 98% |
+| 8 | 620,000 | 98% |
+| 16 | 768,000 | 92% |
+
+The load generator ran on the same machine, with two threads for three loops. 16 loops and its 11 threads are more than
+the processor has, so the last step says more about the machine than about the server. Its requests went to the
+container directly, while `make storm` goes through Docker's proxy for the port. The numbers are the middle of three
+rounds, which were up to 8% apart.
+
+With one loop and 10,000 pages a second, half of them wait less than 0.08 ms and 99% less than 0.11 ms.
+
+With 8 or 16 loops and 384,000 pages a second, 99% waited less than 3 ms in 18 of 21 rounds of five seconds. In the
+other three it was 10, 31 and 41 ms. Two of them were the first after a start, while the JVM was still compiling. Why
+the third was slow is not known.
+
+The event writer gets 767,000 events a second from Kafka into ClickHouse there.
 
 ### The HTTP server
 
@@ -227,7 +259,7 @@ make check
 
 | What | How much |
 |---|---|
-| Java | 658, of which 89 run against real PostgreSQL, Kafka and ClickHouse |
+| Java | 659, of which 90 run against real PostgreSQL, Kafka and ClickHouse |
 | C++ | 34, also with the sanitizers for memory errors, undefined behaviour and data races (`make sanitizers`) |
 | Do the tests notice a bug? (`make mutation`) | yes, 837 of 889 small changes to the five modules with the rules, 94% |
 | Threads that meet at the worst moment (`make stress`) | 15 tests with jcstress. Each has found a bug that was put in for it |
